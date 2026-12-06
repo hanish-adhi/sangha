@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sangha: Cooperative Gig Services Platform
+**SIH26089 · Ministry of Cooperation (NCCT)**
 
-## Getting Started
+On Sangha, workers own the platform. Each labour cooperative runs its own booking marketplace. Workers keep **100% of the service price**, jobs are rotated fairly instead of going to whoever is nearest, welfare is built into every booking, and members set rates by **one-member-one-vote**.
 
-First, run the development server:
-
+## Run
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm test           # vitest: pricing, state machine, ledger, audit chain, matcher, governance
+npm run sim        # 1,000 requests × 200 workers: fair matcher vs nearest baseline → sim/results.json
+```
+No keys are needed. The demo runs on a deterministic **in-memory seeded store** (`lib/store.ts`): 3 Bengaluru coops, 200 members and about 2k historical bookings. Payments are **simulated test-mode UPI**. e-Shram/PMSBY/PM-JAY linkage is a **mock** throughout.
+
+## Demo path (5 min)
+| Step | URL |
+|---|---|
+| Landing: ₹ retained counter, payout comparison | `/` |
+| Customer books a plumber (stepper → receipt → test pay) | `/app/book` |
+| Worker phone in Kannada: accept → OTP → complete | `/w?lang=kn` |
+| "Why did I get this job?" score breakdown | `/w/why/<bookingId>` |
+| Admin dispatch board, fairness monitor | `/coop/blr-south/dispatch`, `/fairness` |
+| Admin tries direct price edit → **blocked** → proposal | `/coop/blr-south/rate-card` |
+| Members vote → quorum → auto-executes → rate card updates | `/coop/blr-south/proposals` |
+| Hash-chained audit log (verified) | `/coop/blr-south/audit` |
+| Federation: cross-coop KPIs + 7-day forecast | `/fed/overview` |
+| Fairness proof (Gini, Lorenz, zero-job workers) | `/sim` |
+
+## Simulation result (seed 2026)
+| Metric | Nearest baseline | Sangha matcher |
+|---|---|---|
+| Gini of jobs per worker | 0.502 | **0.275** |
+| % workers with zero jobs | 12.5% | **0.0%** |
+| Mean travel distance | 1.36 km | 2.04 km |
+| Acceptance rate | 78.8% | 77.9% |
+
+## Layout
+```
+lib/booking/{pricing,state}.ts   price breakdown (worker = 100%) · booking state machine
+lib/matching.ts                  eligibility, weighted fair scorer, floor boost, Gini/Lorenz, nearest baseline
+lib/ledger.ts                    double-entry settlement, derived balances
+lib/governance.ts, execute.ts    votes, quorum/threshold tally, auto-execution of passed proposals
+lib/audit.ts                     sha256(prevHash + payload) chain + verifier
+lib/forecast.ts                  TS seasonal-baseline forecast (scheduling only, never pricing)
+lib/sim.ts, sim/run.ts           simulation harness
+lib/actions.ts                   server actions (booking flow, offers, votes, admin)
+app/(marketing|customer|worker|coop|federation)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Next (P1)
+MongoDB/Mongoose models behind `lib/store.ts`, Clerk Organizations for cooperatives, Razorpay test keys, welfare claims + disputes with Claude summaries, SSE tracking, Python `/ml` forecast service, PWA offline shell, Playwright smoke test.
