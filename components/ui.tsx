@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { BookingStatus } from "@/lib/types";
+import { STATUS_LABEL } from "@/lib/labels";
 import { Wrench, Zap, Hammer, Sparkles, ChefHat, HeartHandshake, type LucideIcon } from "lucide-react";
 
 export const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
@@ -33,7 +34,7 @@ const TONE: Record<string, [string, string]> = {
 };
 export function Status({ s }: { s: BookingStatus | string }) {
   const [bg, fg] = TONE[s] ?? ["#F1F0EE", "#555"];
-  return <span className="chip" style={{ background: bg, color: fg }}><span className="w-1.5 h-1.5 rounded-full" style={{ background: fg }} />{String(s).replace("_", " ").toLowerCase()}</span>;
+  return <span className="chip" style={{ background: bg, color: fg }}><span className="w-1.5 h-1.5 rounded-full" style={{ background: fg }} />{STATUS_LABEL[s] ?? String(s)}</span>;
 }
 
 export function Kpi({ label, value, sub, icon: Icon, tone = "indigo" }: { label: string; value: string; sub?: string; icon?: LucideIcon; tone?: "indigo" | "saffron" | "leaf" | "rose" }) {

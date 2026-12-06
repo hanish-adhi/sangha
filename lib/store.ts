@@ -60,16 +60,16 @@ function build(): Store {
   const southMembers = s.members.filter((m) => m.coopId === south.id && m.status === "active");
   appendAudit(s.audit, { coopId: south.id, action: "COOP_CREATED", actor: "system", payload: { name: south.name }, at: new Date(now - 40 * 864e5).toISOString() });
   s.proposals.push({
-    id: "pr_001", coopId: south.id, type: "WELFARE_PARAM_CHANGE", title: "Raise welfare contribution from 2% to 3%",
-    body: "Accident claims rose this monsoon. Raising welfare to 3% builds the fund to cover 6 months of claims.",
+    id: "pr_001", coopId: south.id, type: "WELFARE_PARAM_CHANGE", title: "Raise the support fund share from 2% to 3%",
+    body: "More workers needed help after accidents this monsoon. Putting 3% of each booking into the fund would cover about 6 months of claims.",
     payload: { welfarePct: 3 }, createdBy: southMembers[0].id, opensAt: new Date(now - 20 * 864e5).toISOString(),
     closesAt: new Date(now - 17 * 864e5).toISOString(), status: "executed",
     votes: southMembers.slice(0, 41).map((m, i) => ({ memberId: m.id, choice: i < 33 ? "yes" : "no", receipt: "seed" })),
   });
   appendAudit(s.audit, { coopId: south.id, action: "PROPOSAL_EXECUTED", actor: "governance", payload: { proposalId: "pr_001", welfarePct: 3 }, at: new Date(now - 17 * 864e5).toISOString() });
   s.proposals.push({
-    id: "pr_002", coopId: south.id, type: "RATE_CARD_CHANGE", title: "Plumbing visit: ₹399 → ₹449",
-    body: "Spare-part runs now take longer; members propose a ₹50 increase. Community median for Bengaluru South is ₹460.",
+    id: "pr_002", coopId: south.id, type: "RATE_CARD_CHANGE", title: "Change plumbing price from ₹399 to ₹449",
+    body: "Trips to buy spare parts now take longer. Other services in South Bengaluru charge around ₹460, so ₹449 is still fair for customers.",
     payload: { categoryKey: "plumbing", price: 449 }, createdBy: southMembers[1].id,
     opensAt: new Date(now - 864e5).toISOString(), closesAt: new Date(now + 2 * 864e5).toISOString(), status: "open",
     votes: southMembers.slice(2, 16).map((m, i) => ({ memberId: m.id, choice: i % 5 === 4 ? "no" : "yes", receipt: "seed" })),

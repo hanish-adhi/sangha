@@ -13,8 +13,8 @@
   --color-leaf-700: #1D6E49;
   --color-rose-brand: #E0565B;
   --color-paper: #FBF7F0;
-  --font-sans: var(--font-geist-sans), var(--font-kn), var(--font-dev), system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-geist-sans), var(--font-kn), sans-serif;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-geist-sans), sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --animate-rise: rise .6s cubic-bezier(.2,.7,.2,1) both;
   --animate-marquee: marquee 40s linear infinite;

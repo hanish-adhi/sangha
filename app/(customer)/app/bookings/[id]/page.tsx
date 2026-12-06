@@ -10,8 +10,8 @@ import { ShieldCheck, Star, Wallet, Search, UserCheck, Bike, Hammer, CheckCircle
 
 export const dynamic = "force-dynamic";
 const META: Record<string, { label: string; I: typeof Wallet }> = {
-  PAID: { label: "Payment held in escrow", I: Wallet }, OFFERING: { label: "Finding a member by fair rotation", I: Search }, ASSIGNED: { label: "Member assigned", I: UserCheck },
-  EN_ROUTE: { label: "On the way", I: Bike }, STARTED: { label: "Work started (OTP verified)", I: Hammer }, COMPLETED: { label: "Work completed", I: CheckCircle2 }, SETTLED: { label: "Paid out: 100% to the worker", I: BadgeIndianRupee },
+  PAID: { label: "Payment received and held safely until the job is done", I: Wallet }, OFFERING: { label: "Finding the right worker for you", I: Search }, ASSIGNED: { label: "Worker confirmed", I: UserCheck },
+  EN_ROUTE: { label: "On the way to you", I: Bike }, STARTED: { label: "Job started", I: Hammer }, COMPLETED: { label: "Job finished", I: CheckCircle2 }, SETTLED: { label: "Worker paid the full price", I: BadgeIndianRupee },
 };
 export default async function Track({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -23,12 +23,12 @@ export default async function Track({ params }: { params: Promise<{ id: string }
   const currentIdx = FLOW.findIndex((f) => !reached.has(f));
   const cat = CATEGORIES.find((c) => c.key === b.categoryKey)!;
   return (
-    <div className="grid lg:grid-cols-[1fr_360px] gap-6 animate-rise">
+    <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 animate-rise">
       <AutoRefresh />
       <div className="panel p-6 md:p-8">
-        <div className="flex justify-between items-start gap-4">
+        <div className="flex flex-wrap sm:flex-nowrap justify-between items-start gap-4">
           <div className="flex items-center gap-4"><CatIcon k={b.categoryKey} size={56} /><div>
-            <div className="text-xs muted font-mono">{b.id}</div>
+            <div className="text-xs muted">Booking</div>
             <h1 className="font-display text-3xl font-bold">{cat.names.en}</h1>
             <div className="muted text-sm">{b.address} · {new Date(b.slot).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</div></div></div>
           <Status s={b.status} />
@@ -43,7 +43,7 @@ export default async function Track({ params }: { params: Promise<{ id: string }
               <div className="pb-6 pt-2">
                 <div className={at ? "font-semibold" : isNow ? "font-semibold" : "muted"}>{label}</div>
                 {at && <div className="text-xs muted">{new Date(at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</div>}
-                {st === "OFFERING" && pending && !b.assignedMemberId && <div className="mt-2 rounded-xl px-3 py-2 text-sm inline-flex items-center gap-2" style={{ background: "#FEF4E6", color: "#7A4708" }}>Offer sent to rank #{pending.rank} of {b.assignment?.poolSize} eligible members <Link className="font-semibold underline inline-flex items-center gap-1" href={`/w?m=${pending.memberId}&lang=kn`}><Smartphone size={13} />open their phone</Link></div>}
+                {st === "OFFERING" && pending && !b.assignedMemberId && <div className="mt-2 rounded-xl px-3 py-2 text-sm flex flex-wrap items-center gap-x-2" style={{ background: "#FEF4E6", color: "#7A4708" }}>We've asked a worker and are waiting for them to accept. <Link className="font-semibold underline inline-flex items-center gap-1" href={`/w?m=${pending.memberId}`}><Smartphone size={13} />See the worker's phone (demo)</Link></div>}
               </div>
             </li>); })}
         </ol>
@@ -51,18 +51,18 @@ export default async function Track({ params }: { params: Promise<{ id: string }
       <aside className="space-y-4">
         <div className="ink-block rounded-[18px] p-6 text-center relative overflow-hidden">
           <div className="absolute inset-0 dots opacity-20" aria-hidden />
-          <div className="relative"><div className="flex items-center justify-center gap-2 text-xs uppercase tracking-widest opacity-80"><KeyRound size={14} />Share this OTP when work starts</div>
-            <div className="flex justify-center gap-2 mt-4">{b.otp.split("").map((d, i) => <span key={i} className="w-12 h-14 rounded-xl grid place-items-center font-display text-3xl font-bold" style={{ background: "#ffffff1a" }}>{d}</span>)}</div></div>
+          <div className="relative"><div className="flex items-center justify-center gap-2 text-xs uppercase tracking-widest opacity-80"><KeyRound size={14} />Your start code</div>
+            <div className="flex justify-center gap-2 mt-4">{b.otp.split("").map((d, i) => <span key={i} className="w-12 h-14 rounded-xl grid place-items-center font-display text-3xl font-bold" style={{ background: "#ffffff1a" }}>{d}</span>)}</div><p className="text-xs opacity-75 mt-3">Give this to the worker when they arrive. The job can't start without it.</p></div>
         </div>
-        {m ? <div className="panel p-5"><div className="eyebrow muted">Your member</div>
+        {m ? <div className="panel p-5"><div className="eyebrow muted">Your worker</div>
           <div className="flex items-center gap-3 mt-3"><Avatar name={m.name} size={48} /><div><div className="font-bold text-lg">{m.name}</div><div className="text-sm muted flex items-center gap-1"><Star size={13} fill="#F2A33A" color="#F2A33A" />{m.stats.rating.toFixed(1)} · {m.skills.join(", ")}</div></div></div>
-          {b.status === "STARTED" && <div className="mt-4 rounded-xl px-3 py-2 text-sm font-semibold flex items-center gap-2" style={{ background: "#E7F6EE", color: "#1D6E49" }}><ShieldCheck size={16} />Accident cover active</div>}</div>
-          : <div className="panel p-5 text-sm muted">A member will be assigned as soon as someone accepts.</div>}
+          {b.status === "STARTED" && <div className="mt-4 rounded-xl px-3 py-2 text-sm font-semibold flex items-center gap-2" style={{ background: "#E7F6EE", color: "#1D6E49" }}><ShieldCheck size={16} />Insured while working on your job</div>}</div>
+          : <div className="panel p-5 text-sm muted">You'll see your worker's name and rating here as soon as they accept.</div>}
         <div className="panel p-5"><div className="eyebrow muted mb-3">Where your money goes</div>
-          <div className="font-mono text-sm space-y-1.5"><div className="flex" style={{ color: "#1D6E49" }}><span>Worker (100%)</span><span className="leader" /><b>{inr(b.price.service)}</b></div><div className="flex"><span>Welfare fund</span><span className="leader" />{inr(b.price.welfare)}</div><div className="flex"><span>Coop fee</span><span className="leader" />{inr(b.price.fee)}</div>
+          <div className="font-mono text-sm space-y-1.5"><div className="flex" style={{ color: "#1D6E49" }}><span>To the worker</span><span className="leader" /><b>{inr(b.price.service)}</b></div><div className="flex"><span>Support fund</span><span className="leader" />{inr(b.price.welfare)}</div><div className="flex"><span>Booking fee</span><span className="leader" />{inr(b.price.fee)}</div>
             <div className="flex font-bold border-t hair pt-2 mt-2"><span>Total</span><span className="leader" />{inr(b.price.total)}</div></div></div>
         {b.status === "SETTLED" && <div className="panel p-5"><div className="font-semibold">How was the job?</div><div className="flex gap-1 mt-3">{[1, 2, 3, 4, 5].map((n) => <form key={n} action={rateBooking.bind(null, b.id, n)}><button aria-label={`Rate ${n} stars`} className="p-1 rounded-lg hover:bg-[#FEF4E6] transition-colors cursor-pointer"><Star size={30} fill={b.rating && n <= b.rating ? "#F2A33A" : "none"} color="#F2A33A" /></button></form>)}</div>
-          {b.rating && <div className="text-sm muted mt-2">Thanks. Your rating feeds the member's reliability score.</div>}</div>}
+          {b.rating && <div className="text-sm muted mt-2">Thanks for rating your worker!</div>}</div>}
       </aside>
     </div>
   );

@@ -64,7 +64,7 @@ export async function workerStep(bookingId: string, memberId: string, fd?: FormD
   if (b.assignedMemberId !== memberId) throw new Error("Not your job");
   if (b.status === "ASSIGNED") move(b, "EN_ROUTE", memberId);
   else if (b.status === "EN_ROUTE") {
-    if (String(fd?.get("otp") ?? "") !== b.otp) throw new Error("Wrong OTP — ask the customer for the 4-digit code");
+    if (String(fd?.get("otp") ?? "") !== b.otp) redirect(`/w?m=${memberId}&wrong=1`);
     move(b, "STARTED", memberId);
   } else if (b.status === "STARTED") {
     move(b, "COMPLETED", memberId);
@@ -87,9 +87,11 @@ export async function createProposal(fd: FormData) {
   let title = String(fd.get("title") || "");
   if (type === "RATE_CARD_CHANGE") {
     payload.categoryKey = String(fd.get("categoryKey")); payload.price = Number(fd.get("price"));
-    title ||= `${payload.categoryKey}: ₹${currentPrice(s, coopId, String(payload.categoryKey))} → ₹${payload.price}`;
-  } else if (type === "FEE_CHANGE") { payload.bookingFee = Number(fd.get("bookingFee")); title ||= `Booking fee → ₹${payload.bookingFee}`; }
-  else if (type === "WELFARE_PARAM_CHANGE") { payload.welfarePct = Number(fd.get("welfarePct")); title ||= `Welfare contribution → ${payload.welfarePct}%`; }
+    const label = String(payload.categoryKey).charAt(0).toUpperCase() + String(payload.categoryKey).slice(1);
+    title ||= `Change ${label.toLowerCase()} price from ₹${currentPrice(s, coopId, String(payload.categoryKey))} to ₹${payload.price}`;
+  } else if (type === "FEE_CHANGE") { payload.bookingFee = Number(fd.get("amount")); title ||= `Change the booking fee to ₹${payload.bookingFee}`; }
+  else if (type === "WELFARE_PARAM_CHANGE") { payload.welfarePct = Number(fd.get("amount")); title ||= `Change the support fund share to ${payload.welfarePct}%`; }
+  title ||= String(fd.get("body") || "") || "General decision";
   const p = { id: `pr_${Date.now().toString(36)}`, coopId, type, title, body: String(fd.get("body") || ""), payload,
     createdBy: String(fd.get("createdBy") || "admin"), opensAt: now(), closesAt: new Date(Date.now() + coop.params.votingHours * 36e5).toISOString(),
     status: "open" as const, votes: [] };
@@ -122,7 +124,7 @@ export async function adminDirectPriceEdit(coopId: string) {
   const s = db();
   appendAudit(s.audit, { coopId, action: "DIRECT_EDIT_BLOCKED", actor: "coop_admin", payload: { reason: "Rate card changes require a passed member proposal" } });
   revalidatePath("/", "layout");
-  return { ok: false, error: "Blocked: rate card changes require a passed member proposal." };
+  return { ok: false, error: "Prices can only change after the workers vote for it. Start a vote below instead." };
 }
 export async function setMemberStatus(memberId: string, status: "active" | "suspended") {
   const s = db(), m = s.members.find((x) => x.id === memberId)!;

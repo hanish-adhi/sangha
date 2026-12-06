@@ -24,9 +24,9 @@ const FIRST = ["Ravi", "Manjunath", "Lakshmi", "Shivakumar", "Kavya", "Prakash",
 const LAST = ["Kumar", "Gowda", "Reddy", "Naik", "Shetty", "Rao", "Patil", "Hegde", "Khan", "Murthy", "Devi", "Swamy"];
 
 export const COOPS: Cooperative[] = [
-  { id: "coop_blr_south", slug: "blr-south", name: "Bengaluru South Shramika Sahakara Sangha", district: "Bengaluru Urban", wards: ["Jayanagar", "Koramangala", "HSR Layout", "Basavanagudi", "BTM"], params: defaultParams() },
-  { id: "coop_blr_north", slug: "blr-north", name: "Uttara Bengaluru Kushala Karmika Sahakari", district: "Bengaluru Urban", wards: ["Malleshwaram", "Rajajinagar", "Yelahanka"], params: defaultParams() },
-  { id: "coop_blr_east", slug: "blr-east", name: "Whitefield Seva Workers' Cooperative", district: "Bengaluru Urban", wards: ["Indiranagar", "Whitefield"], params: defaultParams() },
+  { id: "coop_blr_south", slug: "blr-south", name: "South Bengaluru Workers' Cooperative", district: "Bengaluru Urban", wards: ["Jayanagar", "Koramangala", "HSR Layout", "Basavanagudi", "BTM"], params: defaultParams() },
+  { id: "coop_blr_north", slug: "blr-north", name: "North Bengaluru Workers' Cooperative", district: "Bengaluru Urban", wards: ["Malleshwaram", "Rajajinagar", "Yelahanka"], params: defaultParams() },
+  { id: "coop_blr_east", slug: "blr-east", name: "East Bengaluru Workers' Cooperative", district: "Bengaluru Urban", wards: ["Indiranagar", "Whitefield"], params: defaultParams() },
 ];
 export function defaultParams() {
   return { welfarePct: 3, bookingFee: 15, quorumPct: 30, passPct: 50, feePassPct: 66.67, votingHours: 72, minWeeklyJobs: 3,

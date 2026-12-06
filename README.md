@@ -17,10 +17,10 @@ No keys are needed. The demo runs on a deterministic **in-memory seeded store** 
 |---|---|
 | Landing: ₹ retained counter, payout comparison | `/` |
 | Customer books a plumber (stepper → receipt → test pay) | `/app/book` |
-| Worker phone in Kannada: accept → OTP → complete | `/w?lang=kn` |
+| Worker phone: accept → start code → complete | `/w` |
 | "Why did I get this job?" score breakdown | `/w/why/<bookingId>` |
 | Admin dispatch board, fairness monitor | `/coop/blr-south/dispatch`, `/fairness` |
-| Admin tries direct price edit → **blocked** → proposal | `/coop/blr-south/rate-card` |
+| Manager tries to change a price directly → **blocked** → proposal | `/coop/blr-south/rate-card` |
 | Members vote → quorum → auto-executes → rate card updates | `/coop/blr-south/proposals` |
 | Hash-chained audit log (verified) | `/coop/blr-south/audit` |
 | Federation: cross-coop KPIs + 7-day forecast | `/fed/overview` |
