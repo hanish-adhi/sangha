@@ -1,20 +1,30 @@
 import { loadCoop } from "@/lib/coop";
 import { setMemberStatus } from "@/lib/actions";
-import { PageHead, Status, inr } from "@/components/ui";
+import { Avatar, CatIcon, PageHead, Status, inr } from "@/components/ui";
+import { Search, Star, BadgeCheck } from "lucide-react";
 export const dynamic = "force-dynamic";
 export default async function Members({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ q?: string; status?: string }> }) {
   const { members } = await loadCoop(params);
   const { q = "", status = "" } = await searchParams;
   const rows = members.filter((m) => (!q || (m.name + m.skills.join() + m.ward).toLowerCase().includes(q.toLowerCase())) && (!status || m.status === status));
+  const counts = { "": members.length, active: members.filter((m) => m.status === "active").length, pending: members.filter((m) => m.status === "pending").length, suspended: members.filter((m) => m.status === "suspended").length };
   return (<>
-    <PageHead title="Member register" sub={`${rows.length} of ${members.length} members`}>
-      <form className="flex gap-2"><input name="q" defaultValue={q} placeholder="Search name, skill, ward" className="input !w-64" />
-        <select name="status" defaultValue={status} className="input !w-36"><option value="">All</option><option>active</option><option>pending</option><option>suspended</option></select><button className="btn">Filter</button></form>
-    </PageHead>
-    <div className="panel overflow-x-auto"><table className="dt"><thead><tr><th>ID</th><th>Name</th><th>Skills</th><th>Ward</th><th>Lang</th><th>e-Shram</th><th>Jobs/wk</th><th>Earned/wk</th><th>Rating</th><th>Status</th><th></th></tr></thead><tbody>
-      {rows.map((m) => <tr key={m.id}><td className="font-mono text-xs">{m.id}</td><td className="font-medium">{m.name}</td><td>{m.skills.join(", ")}</td><td>{m.ward}</td><td>{m.lang}</td><td className="text-xs">{m.eShramNo ? "✓ linked (mock)" : "—"}</td>
-        <td className="tabular-nums">{m.stats.jobsWeek}</td><td className="tabular-nums">{inr(m.stats.earningsWeek)}</td><td>{m.stats.rating.toFixed(1)}</td><td><Status s={m.status} /></td>
-        <td><form action={setMemberStatus.bind(null, m.id, m.status === "active" ? "suspended" : "active")}><button className="text-xs underline">{m.status === "active" ? "Suspend" : "Activate"}</button></form></td></tr>)}
+    <PageHead eyebrow="Register" title="Members" sub={`${rows.length} of ${members.length} worker-members`} />
+    <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div className="flex p-1 rounded-xl bg-white border hair text-sm" role="tablist">
+        {(["", "active", "pending", "suspended"] as const).map((k) => <a key={k} href={`?status=${k}&q=${q}`} role="tab" aria-selected={status === k} className="px-3.5 py-1.5 rounded-lg font-medium cursor-pointer transition-colors capitalize" style={{ background: status === k ? "#1E2A5A" : undefined, color: status === k ? "white" : undefined }}>{k || "all"} <span className="opacity-60">{counts[k]}</span></a>)}
+      </div>
+      <form className="flex gap-2"><input type="hidden" name="status" value={status} /><label className="flex items-center gap-2 input !w-72 !py-2"><Search size={16} className="muted" /><span className="sr-only">Search</span><input name="q" defaultValue={q} placeholder="Search name, skill, ward" className="outline-none bg-transparent flex-1 text-sm" /></label></form>
+    </div>
+    <div className="panel overflow-x-auto scroll-thin"><table className="dt"><thead><tr><th>Member</th><th>Skills</th><th>Ward</th><th>e-Shram</th><th className="text-right">Jobs/wk</th><th className="text-right">Earned/wk</th><th>Rating</th><th>Status</th><th></th></tr></thead><tbody>
+      {rows.map((m) => <tr key={m.id}>
+        <td><div className="flex items-center gap-3"><Avatar name={m.name} size={34} /><div><div className="font-semibold">{m.name}</div><div className="text-xs muted font-mono">{m.id} · {m.lang}</div></div></div></td>
+        <td><div className="flex gap-1.5">{m.skills.map((k) => <span key={k} title={k}><CatIcon k={k} size={28} /></span>)}</div></td>
+        <td>{m.ward}</td>
+        <td>{m.eShramNo ? <span className="chip" style={{ background: "#E7F6EE", color: "#1D6E49" }}><BadgeCheck size={12} />linked</span> : <span className="muted">—</span>}</td>
+        <td className="text-right tabular-nums font-semibold">{m.stats.jobsWeek}</td><td className="text-right tabular-nums">{inr(m.stats.earningsWeek)}</td>
+        <td><span className="flex items-center gap-1"><Star size={13} fill="#F2A33A" color="#F2A33A" />{m.stats.rating.toFixed(1)}</span></td><td><Status s={m.status} /></td>
+        <td><form action={setMemberStatus.bind(null, m.id, m.status === "active" ? "suspended" : "active")}><button className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border hair cursor-pointer transition-colors hover:bg-[#FBF7F0]">{m.status === "active" ? "Suspend" : "Activate"}</button></form></td></tr>)}
     </tbody></table></div>
   </>);
 }
