@@ -5,7 +5,7 @@ import { runSimulation } from "@/lib/sim";
 import { CATEGORIES } from "@/lib/seed";
 import { Avatar, CatIcon, Logo, inr } from "@/components/ui";
 import NumberTicker from "@/components/NumberTicker";
-import { ArrowRight, Scale, Vote, HeartPulse, ShieldCheck, TrendingDown, MapPin, Clock, Check, X, Smartphone, LayoutDashboard, Landmark, ShoppingBag, Sparkles, KeyRound, MousePointerClick, ChevronDown } from "lucide-react";
+import { ArrowRight, Scale, Vote, HeartPulse, ShieldCheck, TrendingDown, Check, X, Smartphone, LayoutDashboard, Landmark, ShoppingBag, Sparkles, KeyRound, MousePointerClick, ChevronDown } from "lucide-react";
 import { fairnessScore } from "@/lib/labels";
 
 export const dynamic = "force-dynamic";
@@ -55,26 +55,22 @@ export default function Landing() {
             </div>
           </div>
 
-          {/* Phone mockup */}
-          <div className="relative mx-auto animate-rise [animation-delay:150ms]" aria-hidden>
-            <div className="absolute -inset-10 rounded-full blur-3xl opacity-40" style={{ background: "conic-gradient(from 90deg,#F2A33A,#2F9E6B,#2B3B86,#F2A33A)" }} />
-            <div className="relative w-[300px] rounded-[42px] p-3 shadow-2xl" style={{ background: "#141B3D" }}>
-              <div className="rounded-[32px] overflow-hidden" style={{ background: "#FBF7F0" }}>
-                <div className="ink-block px-5 pt-7 pb-5"><div className="text-[11px] opacity-70">Hello,</div><div className="font-display font-bold text-lg">Lakshmi Gowda</div>
-                  <div className="grid grid-cols-2 gap-2 mt-3 text-xs"><div className="rounded-xl p-2.5" style={{ background: "#ffffff14" }}><div className="opacity-70">This week</div><div className="font-bold text-base">₹4,820</div></div><div className="rounded-xl p-2.5" style={{ background: "#ffffff14" }}><div className="opacity-70">Jobs</div><div className="font-bold text-base">11</div></div></div></div>
-                <div className="p-4">
-                  <div className="rounded-2xl p-4 bg-white border hair">
-                    <div className="eyebrow" style={{ color: "#A8600B" }}>New job for you</div>
-                    <div className="flex items-center gap-3 mt-2"><CatIcon k="plumbing" size={40} /><div><div className="font-bold">Plumbing</div><div className="text-xs muted flex gap-2"><span className="flex items-center gap-0.5"><MapPin size={11} />2.1 km</span><span className="flex items-center gap-0.5"><Clock size={11} />10:00</span></div></div></div>
-                    <div className="mt-3 text-xs muted">You get the full amount</div><div className="font-display text-3xl font-extrabold" style={{ color: "#1D6E49" }}>₹449</div>
-                    <div className="grid grid-cols-2 gap-2 mt-3"><div className="rounded-xl py-2.5 text-center text-sm font-semibold border hair">No thanks</div><div className="rounded-xl py-2.5 text-center text-sm font-bold text-white animate-pulse-ring" style={{ background: "#2F9E6B" }}>Take job</div></div>
-                  </div>
-                  <div className="h-24" />
-                </div>
-              </div>
-            </div>
-            <div className="hidden sm:flex absolute -left-16 top-24 panel px-4 py-3 flex items-center gap-3 text-sm rotate-[-4deg]"><span className="w-9 h-9 rounded-xl grid place-items-center" style={{ background: "#E7F6EE", color: "#1D6E49" }}><HeartPulse size={18} /></span><div><div className="font-semibold">Insured on the job</div><div className="text-xs muted">accident cover included</div></div></div>
-            <div className="hidden sm:flex absolute -right-12 bottom-24 panel px-4 py-3 flex items-center gap-3 text-sm rotate-[3deg]"><span className="w-9 h-9 rounded-xl grid place-items-center" style={{ background: "#FEF4E6", color: "#A8600B" }}><Vote size={18} /></span><div><div className="font-semibold">Workers voted</div><div className="text-xs muted">new price approved</div></div></div>
+          {/* Pick a service */}
+          <div className="panel p-5 sm:p-6 min-w-0 animate-rise">
+            <h2 className="font-display text-2xl font-bold">What do you need help with?</h2>
+            <p className="text-sm muted mt-1">Pick a service to start booking.</p>
+            <ul className="mt-4 grid gap-1">
+              {CATEGORIES.map((c) => (
+                <li key={c.key}>
+                  <Link href={`/app/book?service=${c.key}`} className="group flex items-center gap-3 rounded-xl p-2.5 -mx-1 transition-colors hover:bg-[#FBF7F0] cursor-pointer">
+                    <CatIcon k={c.key} size={42} />
+                    <span className="flex-1 min-w-0 font-semibold">{c.names.en}</span>
+                    <span className="font-display font-bold tabular-nums">{inr(currentPrice(s, s.coops[0].id, c.key))}</span>
+                    <ArrowRight size={16} className="muted transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                </li>))}
+            </ul>
+            <p className="text-xs muted mt-3 pt-3 border-t hair">South Bengaluru prices, before a small support fund share and booking fee.</p>
           </div>
         </div>
       </section>

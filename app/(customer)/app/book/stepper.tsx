@@ -6,15 +6,15 @@ import type { ServiceCategory } from "@/lib/types";
 import { CatIcon } from "@/components/ui";
 import { Check, Search, MapPin, CalendarDays, Receipt, ShoppingBag, ArrowRight, ArrowLeft, ShieldCheck, Loader2, Users } from "lucide-react";
 
-type P = { categories: ServiceCategory[]; wards: string[]; prices: Record<string, Record<string, number>>; params: Record<string, { welfarePct: number; bookingFee: number; coop: string }> };
+type P = { initial: string; categories: ServiceCategory[]; wards: string[]; prices: Record<string, Record<string, number>>; params: Record<string, { welfarePct: number; bookingFee: number; coop: string }> };
 const STEPS = [{ t: "Service", I: ShoppingBag }, { t: "Address", I: MapPin }, { t: "Date & time", I: CalendarDays }, { t: "Pay", I: Receipt }];
 const KEYWORDS: Record<string, string> = { plumbing: "plumber tap leak pipe toilet drain", electrical: "electrician wiring fan light switch", carpentry: "carpenter wood furniture door", cleaning: "cleaner maid housekeeping", cooking: "cooking chef food", caregiving: "caregiver nurse elderly parents" };
 const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 
-export default function BookingStepper({ categories, wards, prices, params }: P) {
+export default function BookingStepper({ initial, categories, wards, prices, params }: P) {
   const [step, setStep] = useState(0);
   const [q, setQ] = useState("");
-  const [cat, setCat] = useState("plumbing");
+  const [cat, setCat] = useState(initial);
   const [ward, setWard] = useState("Jayanagar");
   const [address, setAddress] = useState("12, 4th Cross, 9th Block");
   const [name, setName] = useState("Asha Rao");
